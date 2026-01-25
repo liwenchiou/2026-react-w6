@@ -2,6 +2,7 @@
 
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react'; // 如果您使用 React
+import tailwindcss from '@tailwindcss/vite' //使用tailwind
 
 // 取得您的 GitHub 倉庫名稱
 // 假設您的倉庫 URL 是：https://github.com/USERNAME/REPO_NAME
@@ -12,5 +13,5 @@ export default defineConfig({
   // 這確保了所有資源的路徑都是相對於 gh-pages 子目錄。
   base: `/${REPO_NAME}/`, 
   
-  plugins: [react()],
+  plugins: [react(),tailwindcss(),],
 });
