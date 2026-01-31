@@ -37,21 +37,34 @@ const OrderModal = ({ isOpen, onClose, cartData,clearCart }) => {
                 },
             };
 
-            // 呼叫 POST /v2/api/{api_path}/order
-            const res = await axios.post(
+            // 1️⃣ 建立訂單 POST /v2/api/{api_path}/order
+            const orderRes = await axios.post(
                 `${BASE_URL}/v2/api/${API_PATH}/order`,
                 orderData
             );
 
-            // 成功建立訂單
-            addToast('訂單已送出，感謝您的購買', 'success');
+            console.log('訂單建立響應:', orderRes.data);
 
-            // 清空購物車
+            // 根據 API 文件，訂單編號在 orderId 欄位
+            const orderId = orderRes.data?.orderId;
+            
+            if (!orderId) {
+                console.error('完整的 API 響應:', orderRes.data);
+                throw new Error(`未取得訂單 ID，API 響應: ${JSON.stringify(orderRes.data)}`);
+            }
+
+            console.log('取得訂單編號:', orderId);
+
+            // 2️⃣ 執行付款 POST /v2/api/{api_path}/pay/{order_id}
+            await axios.post(
+                `${BASE_URL}/v2/api/${API_PATH}/pay/${orderId}`
+            );
+
+            // 3️⃣ 付款成功，清空購物車
+            addToast('訂單已送出並完成付款，感謝您的購買！', 'success');
+
             try {
                 clearCart();
-                // await axios.delete(
-                //     `${BASE_URL}/v2/api/${API_PATH}/carts`
-                // );
             } catch (err) {
                 console.error('清空購物車失敗', err);
             }
@@ -65,8 +78,8 @@ const OrderModal = ({ isOpen, onClose, cartData,clearCart }) => {
             // 可選：導向訂單確認頁或首頁
             // window.location.hash = '#/orders';
         } catch (err) {
-            console.error('送出訂單失敗', err);
-            const msg = err.response?.data?.message || err.message || '送出訂單失敗';
+            console.error('訂單處理失敗', err);
+            const msg = err.response?.data?.message || err.message || '訂單處理失敗';
             addToast(msg, 'error');
         }
     };
