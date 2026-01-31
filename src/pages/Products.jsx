@@ -1,6 +1,9 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
-import { Link } from "react-router"
+import { Link, useNavigate, useLocation } from "react-router-dom"
+import { useAuth } from "../contexts/AuthContext";
+import { useToast } from "../contexts/ToastContext";
+import { Rings } from "react-loader-spinner";
 
 // 暫時使用 Unsplash 圖片作為範例，若 API 有回傳圖片則使用 API 圖片
 const FALLBACK_IMAGE = "https://images.unsplash.com/photo-1555099962-4199c345e5dd?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80";
@@ -8,13 +11,14 @@ const FALLBACK_IMAGE = "https://images.unsplash.com/photo-1555099962-4199c345e5d
 const BASE_URL = import.meta.env.VITE_BASE_URL;
 const API_PATH = import.meta.env.VITE_API_PATH;
 
-
-import { useToast } from "../contexts/ToastContext";
-
 function Products() {
     const { addToast } = useToast();
+    const { user } = useAuth();
+    const navigate = useNavigate();
+    const location = useLocation();
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [addingToCartId, setAddingToCartId] = useState(null);
 
     // eslint-disable-next-line no-unused-vars
     const getProducts = async () => {
@@ -71,6 +75,12 @@ function Products() {
     }, []);
 
     const addToCart = async (product) => {
+        if (!user) {
+            // 未登入則導向登入頁，並帶上回跳資訊
+            navigate('/login', { state: { from: location.pathname + location.search } });
+            return;
+        }
+        setAddingToCartId(product.id);
         try {
             const newPost = { 'product_id': product.id, qty: 1 };
             const res = await axios.post(`${BASE_URL}/v2/api/${API_PATH}/cart`, {
@@ -82,6 +92,8 @@ function Products() {
         } catch (err) {
             console.error('新增失敗:', err);
             addToast(`加入購物車失敗: ${err.message}`, "error");
+        } finally {
+            setAddingToCartId(null);
         }
 
     };
@@ -157,12 +169,30 @@ function Products() {
 
                                         <button
                                             onClick={() => addToCart(product)}
-                                            className="flex-1 px-4 py-2 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700 shadow-md hover:shadow-lg transition-all duration-200 flex items-center justify-center gap-2"
+                                            disabled={addingToCartId === product.id}
+                                            className="flex-1 px-4 py-2 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700 shadow-md hover:shadow-lg transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
                                         >
-                                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                                                <path fillRule="evenodd" d="M10 2a4 4 0 00-4 4v1H5a1 1 0 00-.994.89l-1 9A1 1 0 004 18h12a1 1 0 001-1.11l-1-9A1 1 0 0015 7h-1V6a4 4 0 00-4-4zm2 5V6a2 2 0 10-4 0v1h4zm-6 3a1 1 0 112 0 1 1 0 01-2 0zm7-1a1 1 0 100 2 1 1 0 000-2z" clipRule="evenodd" />
-                                            </svg>
-                                            加入購物車
+                                            {addingToCartId === product.id ? (
+                                                <>
+                                                    <Rings
+                                                        height="20"
+                                                        width="20"
+                                                        color="#ffffff"
+                                                        radius="6"
+                                                        ariaLabel="rings-loading"
+                                                        wrapperStyle={{}}
+                                                        wrapperClass=""
+                                                        visible={true}
+                                                    />
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                                        <path fillRule="evenodd" d="M10 2a4 4 0 00-4 4v1H5a1 1 0 00-.994.89l-1 9A1 1 0 004 18h12a1 1 0 001-1.11l-1-9A1 1 0 0015 7h-1V6a4 4 0 00-4-4zm2 5V6a2 2 0 10-4 0v1h4zm-6 3a1 1 0 112 0 1 1 0 01-2 0zm7-1a1 1 0 100 2 1 1 0 000-2z" clipRule="evenodd" />
+                                                    </svg>
+                                                    加入購物車
+                                                </>
+                                            )}
                                         </button>
                                     </div>
                                 </div>

@@ -1,17 +1,22 @@
 
 import { useEffect, useState } from "react";
 import axios from "axios";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../contexts/AuthContext";
 import { useToast } from "../contexts/ToastContext";
+import OrderModal from "../components/OrderModal";
 
 const BASE_URL = import.meta.env.VITE_BASE_URL;
 const API_PATH = import.meta.env.VITE_API_PATH;
 
 const Cart = () => {
     const { addToast } = useToast();
+    const { user } = useAuth();
+    const navigate = useNavigate();
     const [cart, setCart] = useState({});
     const [loading, setLoading] = useState(true);
     const [isConfirmingClear, setIsConfirmingClear] = useState(false);
+    const [isOrderModalOpen, setIsOrderModalOpen] = useState(false);
 
     // 取得購物車列表
     const getCart = async () => {
@@ -64,6 +69,18 @@ const Cart = () => {
         }
     };
 
+    // 前往結帳邏輯
+    const handleCheckout = () => {
+        if (!user) {
+            // 未登入導向登入頁
+            navigate('/login', { state: { from: '/cart' } });
+            // addToast('請先登入', 'info');
+            return;
+        }
+        // 已登入則打開 modal
+        setIsOrderModalOpen(true);
+    };
+
     // 清空購物車
     const clearCart = async () => {
         setLoading(true);
@@ -71,10 +88,10 @@ const Cart = () => {
             await axios.delete(`${BASE_URL}/v2/api/${API_PATH}/carts`);
             await getCart();
             window.dispatchEvent(new Event('update-cart'));
-            addToast("購物車已清空", "success");
+            // addToast("購物車已清空", "success");
         } catch (error) {
             console.error("清空購物車失敗:", error);
-            addToast("清空失敗", "error");
+            // addToast("清空失敗", "error");
             setLoading(false);
         }
     };
@@ -229,6 +246,7 @@ const Cart = () => {
                                 </div>
 
                                 <button
+                                    onClick={handleCheckout}
                                     className={`w-full py-4 text-white font-bold rounded-xl shadow-lg transition-all transform active:scale-[0.98] flex items-center justify-center gap-2 ${loading ? 'bg-slate-400 cursor-not-allowed' : 'bg-slate-900 hover:bg-slate-800 shadow-slate-900/20'}`}
                                     disabled={loading}
                                 >
@@ -258,6 +276,14 @@ const Cart = () => {
                     </div>
                 )}
             </div>
+
+            {/* 訂單 Modal */}
+            <OrderModal
+                isOpen={isOrderModalOpen}
+                onClose={() => setIsOrderModalOpen(false)}
+                cartData={cart}
+                clearCart={clearCart}
+            />
         </div>
     );
 };

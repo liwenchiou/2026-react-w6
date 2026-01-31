@@ -7,9 +7,12 @@ import routes from './router.jsx'
 const router = createHashRouter(routes)
 
 import { ToastProvider } from './contexts/ToastContext';
+import { AuthProvider } from './contexts/AuthContext';
 
 createRoot(document.getElementById('root')).render(
   <ToastProvider>
-    <RouterProvider router={router} />
+    <AuthProvider>
+      <RouterProvider router={router} />
+    </AuthProvider>
   </ToastProvider>,
 )

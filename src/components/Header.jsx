@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from "react-router"
+import { Link } from 'react-router-dom'
+import { useAuth } from '../contexts/AuthContext';
+import { useToast } from '../contexts/ToastContext';
 import axios from 'axios';
 
 /**
@@ -39,6 +41,8 @@ const Header = () => {
     const [isScrolled, setIsScrolled] = useState(false);
     const [isSearchOpen, setIsSearchOpen] = useState(false);
     const [cartCount, setCartCount] = useState(0);
+    const { user, logout } = useAuth();
+    const { addToast } = useToast();
 
     const BASE_URL = import.meta.env.VITE_BASE_URL;
     const API_PATH = import.meta.env.VITE_API_PATH;
@@ -136,6 +140,25 @@ const Header = () => {
                             )}
                         </Link>
 
+                        {/* User / Logout */}
+                        {user ? (
+                            <div className="flex items-center gap-2 px-2">
+                                <span className="text-sm text-slate-700 hidden sm:inline">{user.email}</span>
+                                <button
+                                    onClick={() => {
+                                        logout();
+                                        addToast('已登出', 'info');
+                                    }}
+                                    className="px-3 py-2 text-sm bg-slate-100 rounded-full hover:bg-slate-200 text-slate-700"
+                                >
+                                    登出
+                                </button>
+                            </div>
+                        ) : (
+                            <Link to="/login" className="p-2 rounded-full text-slate-600 hover:bg-slate-100 transition-colors">
+                                <Icons.User />
+                            </Link>
+                        )}
                         {/* Hamburger */}
                         <button
                             onClick={() => setIsMenuOpen(!isMenuOpen)}
@@ -169,12 +192,39 @@ const Header = () => {
 
                     <div className="my-2 border-t border-slate-100 mx-4"></div>
 
-                    <button className="flex w-full items-center justify-between p-4 rounded-2xl bg-slate-50 text-slate-700 font-bold hover:bg-violet-50 hover:text-violet-700 transition-all">
-                        <span className="flex items-center gap-3">
-                            <span className="text-pink-500"><Icons.User /></span>
-                            我的帳戶
-                        </span>
-                    </button>
+                    {user ? (
+                        <div className="flex w-full items-center justify-between p-4 rounded-2xl bg-slate-50 text-slate-700 font-bold">
+                            <div className="flex items-center gap-3">
+                                <span className="text-pink-500"><Icons.User /></span>
+                                <div className="flex flex-col text-sm">
+                                    <span className="font-bold text-slate-800">{user.email}</span>
+                                    <span className="text-slate-500">我的帳戶</span>
+                                </div>
+                            </div>
+                            <button
+                                onClick={() => {
+                                    logout();
+                                    addToast('已登出', 'info');
+                                    setIsMenuOpen(false);
+                                }}
+                                className="px-3 py-2 rounded-lg bg-slate-100 text-sm text-slate-700"
+                            >
+                                登出
+                            </button>
+                        </div>
+                    ) : (
+                        <Link
+                            to="/login"
+                            onClick={() => setIsMenuOpen(false)}
+                            className="flex w-full items-center justify-between p-4 rounded-2xl bg-slate-50 text-slate-700 font-bold hover:bg-violet-50 hover:text-violet-700 transition-all"
+                        >
+                            <span className="flex items-center gap-3">
+                                <span className="text-pink-500"><Icons.User /></span>
+                                我的帳戶
+                            </span>
+                            <Icons.ChevronRight />
+                        </Link>
+                    )}
 
                     <Link
                         to="/products"

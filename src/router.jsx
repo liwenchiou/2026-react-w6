@@ -3,6 +3,7 @@ import Home from './pages/Home';
 import Products from './pages/Products';
 import ProductDetail from './pages/ProductDetail';
 import Cart from './pages/Cart';
+import Login from './pages/Login';
 
 const routes = [
     {
@@ -16,6 +17,10 @@ const routes = [
             {
                 path: '/products',
                 element: <Products />
+            },
+            {
+                path: '/login',
+                element: <Login />
             },
             {
                 path: '/products/:id',
